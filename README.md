@@ -16,15 +16,21 @@ Programa para Windows que configura o teclado Womier SK80, incluindo a telinha. 
 
 ![Troca de teclas](docs/teclas.png)
 
-## Como usar
+## Baixar e usar
 
-Precisa de Windows 10 ou 11 e do [.NET 10 SDK](https://dotnet.microsoft.com/download) para compilar.
+1. Baixe o [SK80Studio.exe](https://github.com/T0ddi1/womier-Sk80/raw/main/download/SK80Studio.exe). Não precisa instalar.
+2. Se o Windows pedir, instale o [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0).
+3. Feche o programa da Womier, ligue o teclado pelo cabo e abra o SK80 Studio.
+
+Funciona no Windows 10 e 11 de 64 bits. O arquivo não tem assinatura digital, então o Windows pode mostrar um aviso na primeira vez.
+
+## Compilar
+
+Com o .NET 10 SDK:
 
 ```powershell
-dotnet publish src/App -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o SK80Studio-app
+dotnet publish src/App -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o SK80Studio-app
 ```
-
-Depois abra `SK80Studio-app/SK80Studio.exe`, com o teclado ligado pelo cabo e o programa da Womier fechado.
 
 ## Limites conhecidos
 
