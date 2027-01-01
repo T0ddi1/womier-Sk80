@@ -1,50 +1,54 @@
 # SK80 Studio
 
-Programa para Windows que configura o teclado Womier SK80, incluindo a telinha. Substitui o programa original da Womier.
+A Windows app for configuring the Womier SK80 keyboard, including its little screen. It replaces Womier's original software.
 
-![Editor da telinha](docs/telinha-gif.png)
+**[Download SK80Studio.exe](https://github.com/T0ddi1/womier-Sk80/releases/latest/download/SK80Studio.exe)**
 
-## O que faz
+![Screen editor with a GIF being cropped](docs/telinha-gif.png)
 
-- **Telinha:** abre GIF, PNG, JPG ou BMP e recorta para encher os 160×96 pontos. Dá para aproximar em todos os modos, cortar o começo e o fim do GIF, mudar a velocidade, montar apresentações com várias imagens e criar textos.
-- **Luz:** 19 efeitos com simulação no desenho do teclado, mais cores por tecla.
-- **Teclas:** troca a função de cada tecla, no uso normal e com Fn.
-- **Macros:** captura teclas e cliques com as pausas, e deixa editar cada passo.
-- **Ajustes:** descanso da luz, modo jogo, Fn que liga e desliga, tempo de resposta e relógio da telinha.
+## Features
 
-![Efeitos de luz](docs/luz-efeito.png)
+- **Screen:** open a GIF, PNG, JPG or BMP and crop it to fill the 160×96 display. Zoom in any fit mode, trim the start and end of a GIF, change its speed, turn several images into a slideshow, or write your own text.
+- **Lighting:** 19 effects simulated on the on-screen keyboard, plus per-key colors.
+- **Keys:** remap any key except Fn, both for normal use and with Fn held.
+- **Macros:** record key presses and clicks with their timing, then edit each step.
+- **Settings:** light sleep timer, game mode, Fn toggle, key response time, and the screen's clock.
 
-![Troca de teclas](docs/teclas.png)
+The interface is currently in Brazilian Portuguese only.
 
-## Baixar e usar
+![Lighting effects](docs/luz-efeito.png)
 
-1. Baixe o [SK80Studio.exe](https://github.com/T0ddi1/womier-Sk80/raw/main/download/SK80Studio.exe). Não precisa instalar.
-2. Se o Windows pedir, instale o [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0).
-3. Feche o programa da Womier, ligue o teclado pelo cabo e abra o SK80 Studio.
+![Key remapping](docs/teclas.png)
 
-Funciona no Windows 10 e 11 de 64 bits. O arquivo não tem assinatura digital, então o Windows pode mostrar um aviso na primeira vez.
+## Getting started
 
-## Compilar
+1. Download [SK80Studio.exe](https://github.com/T0ddi1/womier-Sk80/releases/latest/download/SK80Studio.exe). There is nothing to install.
+2. If Windows asks for it, install the [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0).
+3. Close Womier's software, connect the keyboard with its cable, and open SK80 Studio.
 
-Com o .NET 10 SDK:
+It runs on 64-bit Windows 10 and 11. The file is not digitally signed, so Windows may show a warning the first time you open it.
+
+## Known limits
+
+- The effects shown in the app are an approximate simulation. The exact patterns live inside the keyboard.
+- The USB protocol was worked out from the original software. [PROTOCOLO.md](PROTOCOLO.md) (in Portuguese) documents the commands and what has been confirmed on a real keyboard.
+- The app does not update the keyboard's firmware.
+
+## Building from source
+
+With the .NET 10 SDK:
 
 ```powershell
 dotnet publish src/App -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o SK80Studio-app
 ```
 
-## Limites conhecidos
-
-- Os efeitos mostrados na tela são uma simulação aproximada. O desenho exato fica dentro do teclado.
-- O protocolo foi levantado a partir do programa original. [PROTOCOLO.md](PROTOCOLO.md) descreve os comandos e o que já foi visto em um teclado real.
-- O programa não atualiza o firmware.
-
-## Organização do código
-
-| Pasta | Conteúdo |
+| Folder | Contents |
 |---|---|
-| `src/Core` | Protocolo USB e comunicação com o teclado |
-| `src/App` | Interface em WPF, sem bibliotecas de terceiros |
-| `src/Tests` | Testes do protocolo: `dotnet run --project src/Tests` |
-| `src/Shots` | Confere a interface e fotografa as telas |
+| `src/Core` | USB protocol and communication with the keyboard |
+| `src/App` | WPF interface, with no third-party libraries |
+| `src/Tests` | Protocol tests: `dotnet run --project src/Tests` |
+| `src/Shots` | Checks the interface and takes screenshots |
 
-Projeto independente, sem ligação com a Womier.
+## License
+
+[MIT](LICENSE). This is an independent project, not affiliated with Womier.
