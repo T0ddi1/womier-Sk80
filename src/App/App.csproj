@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <!-- Caminho curto: acima de 260 caracteres o WPF deixa páginas de fora sem avisar. -->
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
@@ -18,5 +18,8 @@
     <ProjectReference Include="..\Core\Core.csproj" />
     <InternalsVisibleTo Include="Shots" />
     <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Lang\*.json" LogicalName="Lang.%(Filename).json" />
   </ItemGroup>
 </Project>

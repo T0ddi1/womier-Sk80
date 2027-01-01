@@ -5,19 +5,19 @@
       <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
       <DockPanel>
         <Border DockPanel.Dock="Right" Style="{StaticResource Segments}"><StackPanel Orientation="Horizontal">
-          <RadioButton x:Name="Base" GroupName="layer" Style="{StaticResource Segment}" Content="Uso normal" IsChecked="True" Click="LayerChanged"/>
-          <RadioButton GroupName="layer" Style="{StaticResource Segment}" Content="Com Fn apertado" Click="LayerChanged"/>
+          <RadioButton x:Name="Base" GroupName="layer" Style="{StaticResource Segment}" Content="{a:T 'Uso normal'}" IsChecked="True" Click="LayerChanged"/>
+          <RadioButton GroupName="layer" Style="{StaticResource Segment}" Content="{a:T 'Com Fn apertado'}" Click="LayerChanged"/>
         </StackPanel></Border>
-        <TextBlock Text="Teclas" Style="{StaticResource Headline}"/>
-        <TextBlock Text="Clique numa tecla para trocar a função dela" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="14,5,0,0" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{a:T 'Teclas'}" Style="{StaticResource Headline}"/>
+        <TextBlock Text="{a:T 'Clique numa tecla para trocar a função dela'}" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="14,5,0,0" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
       <c:KeyboardView x:Name="Board" Grid.Row="1" MultiSelect="False" Margin="0,12,0,20"/>
       <DockPanel Grid.Row="2" Margin="0,0,0,10">
-        <Button x:Name="ResetButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Voltar tudo ao de fábrica" a:Ui.Icon="{StaticResource I.Reset}" Margin="0,0,-10,0" Click="Reset"/>
+        <Button x:Name="ResetButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="{a:T 'Voltar tudo ao de fábrica'}" a:Ui.Icon="{StaticResource I.Reset}" Margin="0,0,-10,0" Click="Reset"/>
         <TextBlock x:Name="ChangesTitle" Style="{StaticResource Section}" VerticalAlignment="Center"/>
       </DockPanel>
       <Grid Grid.Row="3">
-        <TextBlock x:Name="NoChanges" Style="{StaticResource Hint}" MaxWidth="560" HorizontalAlignment="Left" Text="As teclas trocadas aparecem claras no desenho e em lista aqui, para você achar e desfazer rápido."/>
+        <TextBlock x:Name="NoChanges" Style="{StaticResource Hint}" MaxWidth="560" HorizontalAlignment="Left" Text="{a:T 'As teclas trocadas aparecem claras no desenho e em lista aqui, para você achar e desfazer rápido.'}"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto"><WrapPanel x:Name="Changes"/></ScrollViewer>
       </Grid>
     </Grid>
@@ -33,32 +33,32 @@
             <DockPanel Margin="0,0,0,18">
               <Grid Width="54" Height="50" Margin="0,0,14,0"><Border Background="{StaticResource Edge}" CornerRadius="8" Margin="0,5,0,0"/><Border Background="{StaticResource Cap}" BorderBrush="{StaticResource CapShine}" BorderThickness="0,1,0,0" CornerRadius="8" Margin="0,0,0,5"/>
                 <Viewbox StretchDirection="DownOnly" Margin="5,0,5,5"><TextBlock x:Name="CapText" FontFamily="{StaticResource Display}" FontSize="17"/></Viewbox></Grid>
-              <StackPanel VerticalAlignment="Center"><TextBlock Text="Agora faz" Style="{StaticResource Label}"/><TextBlock x:Name="Now" FontFamily="{StaticResource Display}" FontSize="18" TextTrimming="CharacterEllipsis"/></StackPanel>
+              <StackPanel VerticalAlignment="Center"><TextBlock Text="{a:T 'Agora faz'}" Style="{StaticResource Label}"/><TextBlock x:Name="Now" FontFamily="{StaticResource Display}" FontSize="18" TextTrimming="CharacterEllipsis"/></StackPanel>
             </DockPanel>
             <UniformGrid x:Name="Kinds" Columns="3" Margin="0,0,-6,8">
-              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="De fábrica" a:Ui.Icon="{StaticResource I.Reset}" Tag="0" Click="KindChanged"/>
-              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="Tecla ou atalho" a:Ui.Icon="{StaticResource I.Key}" Tag="1" Click="KindChanged"/>
-              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="Mídia e web" a:Ui.Icon="{StaticResource I.Media}" Tag="2" Click="KindChanged"/>
-              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="Mouse" a:Ui.Icon="{StaticResource I.Mouse}" Tag="3" Click="KindChanged"/>
-              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="Macro" a:Ui.Icon="{StaticResource I.Macro}" Tag="4" Click="KindChanged"/>
-              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="Desativada" a:Ui.Icon="{StaticResource I.Block}" Tag="5" Click="KindChanged"/>
+              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="{a:T 'De fábrica'}" a:Ui.Icon="{StaticResource I.Reset}" Tag="0" Click="KindChanged"/>
+              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="{a:T 'Tecla ou atalho'}" a:Ui.Icon="{StaticResource I.Key}" Tag="1" Click="KindChanged"/>
+              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="{a:T 'Mídia e web'}" a:Ui.Icon="{StaticResource I.Media}" Tag="2" Click="KindChanged"/>
+              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="{a:T 'Mouse'}" a:Ui.Icon="{StaticResource I.Mouse}" Tag="3" Click="KindChanged"/>
+              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="{a:T 'Macro'}" a:Ui.Icon="{StaticResource I.Macro}" Tag="4" Click="KindChanged"/>
+              <RadioButton GroupName="kind" Style="{StaticResource Kind}" Content="{a:T 'Desativada'}" a:Ui.Icon="{StaticResource I.Block}" Tag="5" Click="KindChanged"/>
             </UniformGrid>
             <UniformGrid x:Name="ModsPanel" Rows="1" Margin="0,4,-6,8">
               <CheckBox x:Name="Ctrl" Style="{StaticResource ModKey}" Content="Ctrl" Click="Edited"/><CheckBox x:Name="Shift" Style="{StaticResource ModKey}" Content="Shift" Click="Edited"/>
               <CheckBox x:Name="Alt" Style="{StaticResource ModKey}" Content="Alt" Click="Edited"/><CheckBox x:Name="Win" Style="{StaticResource ModKey}" Content="Win" Click="Edited"/>
             </UniformGrid>
-            <TextBox x:Name="Filter" a:Ui.Icon="{StaticResource I.Search}" a:Ui.Prompt="Procurar tecla" Margin="0,0,0,8" TextChanged="Filtered" AutomationProperties.Name="Procurar"/>
+            <TextBox x:Name="Filter" a:Ui.Icon="{StaticResource I.Search}" a:Ui.Prompt="{a:T 'Procurar tecla'}" Margin="0,0,0,8" TextChanged="Filtered" AutomationProperties.Name="{a:T 'Procurar'}"/>
           </StackPanel>
           <StackPanel x:Name="MacroPanel" DockPanel.Dock="Bottom" Margin="0,12,0,0">
-            <ComboBox x:Name="Mode" SelectionChanged="Edited" AutomationProperties.Name="Repetição">
-              <ComboBoxItem Content="Tocar uma vez"/><ComboBoxItem Content="Repetir várias vezes"/><ComboBoxItem Content="Repetir até teclar de novo"/>
+            <ComboBox x:Name="Mode" SelectionChanged="Edited" AutomationProperties.Name="{a:T 'Repetição'}">
+              <ComboBoxItem Content="{a:T 'Tocar uma vez'}"/><ComboBoxItem Content="{a:T 'Repetir várias vezes'}"/><ComboBoxItem Content="{a:T 'Repetir até teclar de novo'}"/>
             </ComboBox>
-            <StackPanel x:Name="TimesRow" Orientation="Horizontal" Margin="0,8,0,0"><TextBox x:Name="Times" Width="64" Text="2" MaxLength="3" TextChanged="Edited" AutomationProperties.Name="Repetições"/><TextBlock Text="vezes, de 1 a 255" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="10,0,0,0"/></StackPanel>
+            <StackPanel x:Name="TimesRow" Orientation="Horizontal" Margin="0,8,0,0"><TextBox x:Name="Times" Width="64" Text="2" MaxLength="3" TextChanged="Edited" AutomationProperties.Name="{a:T 'Repetições'}"/><TextBlock Text="{a:T 'vezes, de 1 a 255'}" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="10,0,0,0"/></StackPanel>
           </StackPanel>
           <Grid>
-            <StackPanel x:Name="NoMacro"><TextBlock Style="{StaticResource Hint}" Text="Você ainda não tem macros."/><Button Content="Criar uma macro" a:Ui.Icon="{StaticResource I.Plus}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="GoMacros"/></StackPanel>
+            <StackPanel x:Name="NoMacro"><TextBlock Style="{StaticResource Hint}" Text="{a:T 'Você ainda não tem macros.'}"/><Button Content="{a:T 'Criar uma macro'}" a:Ui.Icon="{StaticResource I.Plus}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="GoMacros"/></StackPanel>
             <TextBlock x:Name="Plain" Style="{StaticResource Hint}"/>
-            <ListBox x:Name="Value" DisplayMemberPath="Name" Background="{StaticResource Well}" Padding="5" SelectionChanged="Edited" AutomationProperties.Name="Ação"/>
+            <ListBox x:Name="Value" DisplayMemberPath="Name" Background="{StaticResource Well}" Padding="5" SelectionChanged="Edited" AutomationProperties.Name="{a:T 'Ação'}"/>
           </Grid>
         </DockPanel>
       </Grid>

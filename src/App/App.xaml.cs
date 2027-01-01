@@ -10,10 +10,11 @@ public partial class App : Application
         base.OnStartup(e);
         DispatcherUnhandledException += (_, x) =>
         {
-            MessageBox.Show(x.Exception.Message, "SK80 Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(L.Cap(x.Exception.Message), "SK80 Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
             x.Handled = true;
         };
         if (e.Args.Contains("--acertar-relogio")) { SyncClockAndExit(); return; }
+        L.Use(Store.Current.Language);
         new MainWindow().Show();
     }
 

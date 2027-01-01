@@ -49,7 +49,7 @@ static class Animation
         }
         catch (Exception e) when (e is NotSupportedException or FileFormatException or IOException or UnauthorizedAccessException or ArgumentException or System.Runtime.InteropServices.COMException)
         {
-            throw new KeyboardException($"Não consegui abrir “{Path.GetFileName(path)}”. Use GIF, PNG, JPG ou BMP.", e);
+            throw new KeyboardException(L.F("Não consegui abrir “{0}”. Use GIF, PNG, JPG ou BMP.", Path.GetFileName(path)), e);
         }
     }
 

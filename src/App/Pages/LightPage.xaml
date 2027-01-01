@@ -24,14 +24,14 @@
       <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
       <DockPanel>
         <StackPanel x:Name="Tools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-          <Button Style="{StaticResource Quiet}" Content="Tudo" Click="All"/><Button Style="{StaticResource Quiet}" Content="Letras" Click="Letters"/><Button Style="{StaticResource Quiet}" Content="WASD" Click="Wasd"/>
-          <Button Style="{StaticResource Quiet}" Content="Arco-íris" Click="Rainbow"/><Button x:Name="ReadButton" Style="{StaticResource Quiet}" Content="Copiar do teclado" a:Ui.Icon="{StaticResource I.Read}" Click="Read"/>
+          <Button Style="{StaticResource Quiet}" Content="{a:T 'Tudo'}" Click="All"/><Button Style="{StaticResource Quiet}" Content="{a:T 'Letras'}" Click="Letters"/><Button Style="{StaticResource Quiet}" Content="WASD" Click="Wasd"/>
+          <Button Style="{StaticResource Quiet}" Content="{a:T 'Arco-íris'}" Click="Rainbow"/><Button x:Name="ReadButton" Style="{StaticResource Quiet}" Content="{a:T 'Copiar do teclado'}" a:Ui.Icon="{StaticResource I.Read}" Click="Read"/>
         </StackPanel>
         <TextBlock x:Name="Title" Style="{StaticResource Headline}"/>
         <TextBlock x:Name="Note" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="14,5,0,0" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
       <c:KeyboardView x:Name="Board" Grid.Row="1" Margin="0,12,8,16"/>
-      <ListBox x:Name="Effects" Grid.Row="2" SelectionChanged="Changed" ItemContainerStyle="{StaticResource Tile}" AutomationProperties.Name="Efeitos">
+      <ListBox x:Name="Effects" Grid.Row="2" SelectionChanged="Changed" ItemContainerStyle="{StaticResource Tile}" AutomationProperties.Name="{a:T 'Efeitos'}">
         <ListBox.Template><ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate></ListBox.Template>
         <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" Rows="3"/></ItemsPanelTemplate></ListBox.ItemsPanel>
       </ListBox>
@@ -40,21 +40,21 @@
       <c:SendBar x:Name="SendKey" DockPanel.Dock="Bottom" Label="Aplicar no teclado" Done="Aplicado"/>
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel x:Name="Options" Margin="24,24,24,16">
-          <DockPanel x:Name="ColorHead" Margin="0,0,0,12"><CheckBox x:Name="Random" DockPanel.Dock="Right" Click="Changed" AutomationProperties.Name="Cores variadas"/><TextBlock x:Name="RandomText" DockPanel.Dock="Right" Text="Variadas" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock Text="Cor" Style="{StaticResource Section}" VerticalAlignment="Center"/></DockPanel>
+          <DockPanel x:Name="ColorHead" Margin="0,0,0,12"><CheckBox x:Name="Random" DockPanel.Dock="Right" Click="Changed" AutomationProperties.Name="{a:T 'Cores variadas'}"/><TextBlock x:Name="RandomText" DockPanel.Dock="Right" Text="{a:T 'Variadas'}" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock Text="{a:T 'Cor'}" Style="{StaticResource Section}" VerticalAlignment="Center"/></DockPanel>
           <c:ColorPicker x:Name="Picker" Margin="0,0,0,22"/>
-          <DockPanel><TextBlock x:Name="BrightText" DockPanel.Dock="Right" Style="{StaticResource Value}"/><TextBlock Text="Brilho" Style="{StaticResource Section}"/></DockPanel>
-          <c:Level x:Name="Bright" Maximum="5" Margin="0,6,0,20" AutomationProperties.Name="Brilho"/>
+          <DockPanel><TextBlock x:Name="BrightText" DockPanel.Dock="Right" Style="{StaticResource Value}"/><TextBlock Text="{a:T 'Brilho'}" Style="{StaticResource Section}"/></DockPanel>
+          <c:Level x:Name="Bright" Maximum="5" Margin="0,6,0,20" AutomationProperties.Name="{a:T 'Brilho'}"/>
           <StackPanel x:Name="Motion">
-            <DockPanel><TextBlock x:Name="SpeedText" DockPanel.Dock="Right" Style="{StaticResource Value}"/><TextBlock Text="Velocidade" Style="{StaticResource Section}"/></DockPanel>
-            <c:Level x:Name="Speed" Maximum="5" Margin="0,6,0,20" AutomationProperties.Name="Velocidade"/>
-            <TextBlock Text="Direção" Style="{StaticResource Section}"/>
+            <DockPanel><TextBlock x:Name="SpeedText" DockPanel.Dock="Right" Style="{StaticResource Value}"/><TextBlock Text="{a:T 'Velocidade'}" Style="{StaticResource Section}"/></DockPanel>
+            <c:Level x:Name="Speed" Maximum="5" Margin="0,6,0,20" AutomationProperties.Name="{a:T 'Velocidade'}"/>
+            <TextBlock Text="{a:T 'Direção'}" Style="{StaticResource Section}"/>
             <Border Style="{StaticResource Segments}" Margin="0,8,0,8"><UniformGrid x:Name="Directions" Rows="1">
-              <RadioButton GroupName="dir" Style="{StaticResource Segment}" Content="1" Click="Changed" AutomationProperties.Name="Direção 1"/><RadioButton GroupName="dir" Style="{StaticResource Segment}" Content="2" Click="Changed" AutomationProperties.Name="Direção 2"/>
-              <RadioButton GroupName="dir" Style="{StaticResource Segment}" Content="3" Click="Changed" AutomationProperties.Name="Direção 3"/><RadioButton GroupName="dir" Style="{StaticResource Segment}" Content="4" Click="Changed" AutomationProperties.Name="Direção 4"/>
+              <RadioButton GroupName="dir" Style="{StaticResource Segment}" Content="1" Click="Changed"/><RadioButton GroupName="dir" Style="{StaticResource Segment}" Content="2" Click="Changed"/>
+              <RadioButton GroupName="dir" Style="{StaticResource Segment}" Content="3" Click="Changed"/><RadioButton GroupName="dir" Style="{StaticResource Segment}" Content="4" Click="Changed"/>
             </UniformGrid></Border>
-            <TextBlock Style="{StaticResource Hint}" Text="Só alguns efeitos usam a direção, e a simulação não a mostra."/>
+            <TextBlock Style="{StaticResource Hint}" Text="{a:T 'Só alguns efeitos usam a direção, e a simulação não a mostra.'}"/>
           </StackPanel>
-          <CheckBox x:Name="Live" Content="Mostrar no teclado enquanto edito" Click="LiveChanged" ToolTip="Mostra as cores sem gravar"/>
+          <CheckBox x:Name="Live" Content="{a:T 'Mostrar no teclado enquanto edito'}" Click="LiveChanged" ToolTip="{a:T 'Mostra as cores sem gravar'}"/>
         </StackPanel>
       </ScrollViewer>
     </DockPanel>

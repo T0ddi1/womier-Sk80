@@ -14,7 +14,7 @@ A Windows app for configuring the Womier SK80 keyboard, including its little scr
 - **Macros:** record key presses and clicks with their timing, then edit each step.
 - **Settings:** light sleep timer, game mode, Fn toggle, key response time, and the screen's clock.
 
-The interface is currently in Brazilian Portuguese only.
+The interface is available in English, Español, Português, Français, Deutsch, Italiano, Русский, 简体中文, 日本語, and 한국어. It follows your Windows language, and you can switch at any time in Settings. The translations have not been reviewed by native speakers yet, so corrections are welcome: each language is one file in [`src/App/Lang`](src/App/Lang).
 
 ![Lighting effects](docs/luz-efeito.png)
 

@@ -8,7 +8,7 @@ using SK80.App.Pages;
 using SK80.Core;
 
 // Confere o preparo das animações e fotografa as páginas. Não abre o teclado nem usa a configuração do usuário.
-// Uso: Shots <pasta com amostras> <pasta de saída>
+// Uso: Shots <pasta com amostras> <pasta de saída> [largura x altura] [idioma]
 static class Program
 {
     static int failed;
@@ -26,12 +26,17 @@ static class Program
         var app = new SK80.App.App();
         app.InitializeComponent();
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        string lang = args.Length > 3 ? args[3] : "pt";
+        Store.Current.Language = lang; // o próprio programa aplica ao iniciar
+        L.Use(lang);
+        System.Globalization.CultureInfo.CurrentCulture = L.Culture; // como num Windows nesse idioma
         Store.Current.Normal[55] = KeyAction.Key(0xE0);
         Store.Current.Normal[13] = KeyAction.Media(0xE9);
         Store.Current.Normal[116] = KeyAction.Macro(0, MacroMode.UmaVez, 1);
         Store.Current.Normal[39] = KeyAction.Key(0x1A, Mods.LCtrl);
         Store.Current.KeysPending = true;
-        Store.Current.Macros.Add(new() { Name = "Assinatura", Events = [new(MacroEventKind.KeyDown, 4, 80), new(MacroEventKind.KeyUp, 4, 120), new(MacroEventKind.KeyDown, 5, 75), new(MacroEventKind.KeyUp, 5, 0)] });
+        Store.Current.Macros.Add(new() { Name = lang == "pt" ? "Assinatura" : "Signature", Events = [new(MacroEventKind.KeyDown, 4, 80), new(MacroEventKind.KeyUp, 4, 120), new(MacroEventKind.KeyDown, 5, 75), new(MacroEventKind.KeyUp, 5, 0)] });
+        LanguageChecks();
         var w = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = 0, ShowInTaskbar = false, ShowActivated = false };
         app.MainWindow = w;
         w.Show();
@@ -41,7 +46,7 @@ static class Program
             {
                 // args[2], opcional: largura x altura da janela
                 if (args.Length > 2) { var d = args[2].Split('x'); w.Width = int.Parse(d[0]); w.Height = int.Parse(d[1]); }
-                void Snap(string name) => Shot(w, Path.Combine(outDir, name + ".png"));
+                void Snap(string name) { Fits(w, name); Shot(w, Path.Combine(outDir, name + ".png")); }
                 w.Show(0); await Settle(); Snap("telinha-vazia");
                 var page = (ScreenPage)w.Host.Content;
                 await page.LoadFiles([Path.Combine(samples, "amostra.gif")]);
@@ -55,7 +60,7 @@ static class Program
                 page.Back.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await Settle(); SnapPopup(Path.Combine(outDir, "popup-cor.png"));
                 Click(page, "Criar texto"); await Settle(); Snap("telinha-texto");
                 await page.LoadFiles([Path.Combine(samples, "foto.jpg"), Path.Combine(samples, "quadrantes.png")]); await Settle();
-                Check("duas imagens viram apresentação de 6 s", page.Info.Text.Contains("6,0 s") || page.Info.Text.Contains("6.0 s"));
+                Check("duas imagens viram apresentação de 6 s", page.Info.Text.Contains("6,0") || page.Info.Text.Contains("6.0"));
                 await page.LoadFiles([Path.Combine(samples, "foto.jpg")]); Click(page, "Recortar"); await Settle(); Snap("telinha-foto");
                 if (Link.Blocked is null)
                 {
@@ -63,13 +68,13 @@ static class Program
                     var gate = new TaskCompletionSource();
                     var run = page.Bar.Run(async () => { page.Bar.Progress = 0.62; await gate.Task; }, "Na telinha");
                     await Settle(); Snap("telinha-enviando"); gate.SetResult();
-                    Check("envio termina e avisa", await run && page.Bar.Status.Text.StartsWith("Na telinha às") && !page.Bar.Dirty);
+                    Check("envio termina e avisa", await run && page.Bar.Status.Text.Contains(L.T("Na telinha")) && !page.Bar.Dirty);
                     await Settle(); Snap("telinha-enviada");
                 }
                 w.Show(1); await Settle(); Snap("luz-fixa");
                 var luz = (LightPage)w.Host.Content;
                 luz.Effects.SelectedIndex = 7; luz.Random.IsChecked = true; luz.Speed.Value = 4; await Settle(); Snap("luz-efeito");
-                luz.Effects.SelectedIndex = 0; await Settle(); Click(luz, "Arco-íris"); Click(luz, "WASD"); await Settle(); Snap("luz-por-tecla");
+                luz.Effects.SelectedIndex = 0; await Settle(); Click(luz, "Arco-íris"); luz.Wasd(luz, new()); await Settle(); Snap("luz-por-tecla");
                 w.Show(2); await Settle(); Snap("teclas-vazia");
                 var k = (KeysPage)w.Host.Content;
                 k.Board.Selected.Add(55); k.LayerRefresh(); await Settle(); Snap("teclas");
@@ -78,8 +83,12 @@ static class Program
                 w.Show(3); await Settle(); var m = (MacrosPage)w.Host.Content; m.Steps.SelectedIndex = 1; await Settle(); Snap("macros");
                 Click(m, "Capturar"); await Settle(); Snap("macros-capturando"); Click(m, "Parar"); Check("captura vazia não apaga os passos", m.Steps.Items.Count == 4);
                 w.Show(4); await Settle(); Snap("ajustes");
-                MainWindow.Say("Cores copiadas do teclado."); await Settle(); Snap("aviso");
-                _ = MainWindow.Ask("Voltar todas as teclas ao de fábrica?", "As trocas das duas camadas, normal e com Fn, são apagadas daqui. Para o teclado também voltar, grave em seguida.", "Voltar tudo"); await Settle(); Snap("pergunta");
+                foreach (var t in new[] { "SK80 não encontrado", "Programa da Womier aberto", "Procurando o teclado" }) { w.Status.Text = L.T(t); await Settle(); Fits(w, "topo"); if (t[0] == 'P') Shot(w, Path.Combine(outDir, "topo.png")); }
+                MainWindow.Say(L.T("Cores copiadas do teclado.")); await Settle(); Snap("aviso");
+                _ = MainWindow.Ask(L.T("Voltar todas as teclas ao de fábrica?"), L.T("As trocas das duas camadas, normal e com Fn, são apagadas daqui. Para o teclado também voltar, grave em seguida."), L.T("Voltar tudo")); await Settle(); Snap("pergunta");
+                Check("fotografado em " + lang, L.Code == lang);
+                if (L.Code == "pt") await SwitchChecks(w);
+                Check("nenhum texto sem tradução" + string.Concat(L.Missing.Select(x => "\n          " + x)), L.Missing.Count == 0);
             }
             catch (Exception e) { Console.WriteLine(e); failed++; }
             app.Shutdown();
@@ -87,6 +96,63 @@ static class Program
         app.Run();
         Console.WriteLine(failed == 0 ? "tudo certo" : $"{failed} falhas");
         return failed;
+    }
+
+    /// <summary>Todos os idiomas têm os mesmos textos e as mesmas lacunas.</summary>
+    static void LanguageChecks()
+    {
+        static string Gaps(string t) => string.Concat(System.Text.RegularExpressions.Regex.Matches(t, @"\{\d\}").Select(m => m.Value).Order());
+        var en = L.Load("en");
+        foreach (var (code, _) in L.All.Skip(1))
+        {
+            var m = L.Load(code);
+            Check($"idioma {code} completo", m.Keys.ToHashSet().SetEquals(en.Keys) && m.All(x => x.Value.Length > 0 && Gaps(x.Key) == Gaps(x.Value)));
+        }
+    }
+
+    /// <summary>Troca o idioma com tudo aberto e procura texto que ficou no idioma anterior.</summary>
+    static async Task SwitchChecks(MainWindow w)
+    {
+        foreach (var (code, _) in L.All.Skip(1).Append(L.All[0]))
+        {
+            L.Use(code);
+            var old = code == "pt" ? [] : L.Load(code).Where(x => x.Key != x.Value && x.Key.Length > 3).Select(x => x.Key).Except(L.Load(code).Values).ToHashSet();
+            var stuck = new List<string>();
+            for (int i = 0; i < 5; i++)
+            {
+                w.Show(i); await Task.Delay(60); await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                stuck.AddRange(Texts((FrameworkElement)w.Host.Content).Concat(Texts((FrameworkElement)w.Nav)).Where(t => old.Contains(t.Text)).Select(t => t.Text));
+            }
+            Check($"troca para {code} com tudo aberto" + string.Concat(stuck.Distinct().Select(x => "\n          ficou: " + x)), stuck.Count == 0);
+        }
+        Check("volta ao português", ((RadioButton)w.Nav.Children[0]).Content as string == "Telinha");
+    }
+
+    static IEnumerable<TextBlock> Texts(DependencyObject root)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var c = VisualTreeHelper.GetChild(root, i);
+            if (c is UIElement { IsVisible: false }) continue;
+            if (c is TextBlock t) yield return t; else foreach (var x in Texts(c)) yield return x;
+        }
+    }
+
+    static readonly HashSet<string> Seen = [];
+    /// <summary>Acusa texto cortado, encolhido com reticências ou que invade o vizinho.</summary>
+    static void Fits(Window w, string where)
+    {
+        foreach (var t in Texts((DependencyObject)w.Content))
+        {
+            if (t.Text.Length == 0 || t.ActualWidth == 0) continue;
+            var free = new TextBlock { Text = t.Text, FontFamily = t.FontFamily, FontSize = t.FontSize, FontWeight = t.FontWeight, UseLayoutRounding = true, Language = t.Language };
+            TextOptions.SetTextFormattingMode(free, TextFormattingMode.Display);
+            free.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+            bool cut = t.TextWrapping == TextWrapping.NoWrap && t.Inlines.Count < 2 && free.DesiredSize.Width > t.ActualWidth + 1.5;
+            for (DependencyObject? p = t; !cut && p is FrameworkElement e && p is not ScrollContentPresenter; p = VisualTreeHelper.GetParent(p))
+                cut = System.Windows.Controls.Primitives.LayoutInformation.GetLayoutClip(e) is { } clip && clip.Bounds.Width + 1.5 < Math.Min(e.ActualWidth, free.DesiredSize.Width);
+            if (cut && Seen.Add(t.Text)) Console.WriteLine($"cortado  {where}: “{t.Text}” ({free.DesiredSize.Width:0} em {t.ActualWidth:0})");
+        }
     }
 
     /// <summary>Arrasta a moldura como o mouse faria: meio, cantos e para fora da imagem.</summary>
@@ -126,9 +192,9 @@ static class Program
     {
         var strip = page.Strip; double w = strip.ActualWidth;
         strip.Press(5); strip.Pull(w * 0.25); strip.Press(w - 5); strip.Pull(w * 0.75);
-        Check("linha do tempo corta as pontas", page.TrimText.Text == "Do quadro 7 ao 18, de 24");
+        Check("linha do tempo corta as pontas", page.TrimText.Text == L.F("Do quadro {0} ao {1}, de {2}", 7, 18, 24));
         strip.Press(w / 2);
-        Check("clicar na linha do tempo pausa", (string)page.PlayButton.ToolTip == "Tocar");
+        Check("clicar na linha do tempo pausa", (string)page.PlayButton.ToolTip == L.T("Tocar"));
     }
 
     static async Task Settle() { await Task.Delay(220); await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); }
@@ -138,8 +204,8 @@ static class Program
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {
             var c = VisualTreeHelper.GetChild(root, i);
-            if (c is RadioButton r && r.Content as string == content) { r.IsChecked = true; r.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }
-            else if (c is Button b && b.Content as string == content) b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (c is RadioButton r && r.Content as string == L.T(content)) { r.IsChecked = true; r.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }
+            else if (c is Button b && b.Content as string == L.T(content)) b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             else Click(c, content);
         }
     }

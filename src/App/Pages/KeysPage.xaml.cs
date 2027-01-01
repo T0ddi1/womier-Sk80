@@ -23,6 +23,7 @@ public partial class KeysPage : UserControl, IPage
         Board.Caption = k => Layer.TryGetValue(k.Index, out var a) ? Names.Describe(a) : "";
         Board.SelectionChanged += ShowKey;
         SendKey.Work = Store.WriteKeysAndMacros;
+        L.Changed += LayerRefresh;
         Loaded += (_, _) => LayerRefresh(); // as macros podem ter mudado
         _ready = true;
     }
@@ -38,13 +39,13 @@ public partial class KeysPage : UserControl, IPage
     {
         var k = Key;
         bool fn = k?.Hid == KeyLayout.FnHid;
-        NoneText.Text = fn ? "A tecla Fn é fixa. Ela não pode mudar de função." : "Escolha uma tecla no desenho para ver e trocar o que ela faz.";
+        NoneText.Text = L.T(fn ? "A tecla Fn é fixa. Ela não pode mudar de função." : "Escolha uma tecla no desenho para ver e trocar o que ela faz.");
         None.Visibility = Ui.Show(k is null || fn);
         Form.Visibility = Ui.Show(k is not null && !fn);
         if (k is null || fn) return;
         var a = Layer.GetValueOrDefault(k.Index);
         _updating = true;
-        CapText.Text = k.Label;
+        CapText.Text = L.Cap(k.Label);
         _kind = a.A switch { 2 => 1, 3 => 2, 1 => 3, 6 => 4, 5 => 5, _ => 0 };
         ((RadioButton)Kinds.Children[_kind]).IsChecked = true;
         Filter.Text = "";
@@ -70,9 +71,9 @@ public partial class KeysPage : UserControl, IPage
     {
         IEnumerable<string> names = _kind switch
         {
-            1 => Names.Keys.Select(x => x.Name).Prepend("Só os modificadores"),
-            2 => Names.Media.Select(x => x.Name),
-            3 => Names.Mouse.Select(x => x.Name),
+            1 => Names.Keys.Select(x => L.Cap(x.Name)).Prepend(L.T("Só os modificadores")),
+            2 => Names.Media.Select(x => L.T(x.Name)),
+            3 => Names.Mouse.Select(x => L.T(x.Name)),
             4 => Store.Current.Macros.Select(m => m.Name),
             _ => [],
         };
@@ -100,9 +101,9 @@ public partial class KeysPage : UserControl, IPage
         NoMacro.Visibility = Ui.Show(_kind == 4 && !any);
         TimesRow.Visibility = Ui.Show(Mode.SelectedIndex == 1);
         Plain.Visibility = Ui.Show(_kind is 0 or 5);
-        Plain.Text = _kind == 0 ? "A tecla faz o que está impresso nela." : "A tecla não faz nada quando apertada.";
+        Plain.Text = L.T(_kind == 0 ? "A tecla faz o que está impresso nela." : "A tecla não faz nada quando apertada.");
         var now = Key is { } k ? Names.Describe(Layer.GetValueOrDefault(k.Index)) : "";
-        Now.Text = now.Length > 0 ? now : "Função de fábrica";
+        Now.Text = now.Length > 0 ? now : L.T("Função de fábrica");
     }
 
     void ShowChanges()
@@ -113,18 +114,18 @@ public partial class KeysPage : UserControl, IPage
         {
             var what = Names.Describe(Layer[k.Index]);
             var text = new TextBlock { VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis };
-            text.Inlines.Add(new System.Windows.Documents.Run(k.Label) { FontFamily = (System.Windows.Media.FontFamily)FindResource("Display") });
+            text.Inlines.Add(new System.Windows.Documents.Run(L.Cap(k.Label)) { FontFamily = (System.Windows.Media.FontFamily)FindResource("Display") });
             text.Inlines.Add(new System.Windows.Documents.Run("   " + what) { Foreground = Ui.Brush("Dim") });
             var go = new Button { Content = text, Margin = new(0, 0, 0, 0) };
             go.Click += (_, _) => { Board.Selected.Clear(); Board.Selected.Add(k.Index); Board.InvalidateVisual(); ShowKey(); };
-            var undo = new Button { Style = (Style)FindResource("Quiet"), Padding = new(7, 0, 7, 0), ToolTip = "Voltar esta tecla ao de fábrica" };
+            var undo = new Button { Style = (Style)FindResource("Quiet"), Padding = new(7, 0, 7, 0), ToolTip = L.T("Voltar esta tecla ao de fábrica") };
             Ui.SetIcon(undo, Ui.Icon("Close"));
-            System.Windows.Automation.AutomationProperties.SetName(undo, $"Voltar {k.Label} ao de fábrica");
+            System.Windows.Automation.AutomationProperties.SetName(undo, $"{L.T("Voltar esta tecla ao de fábrica")}: {L.Cap(k.Label)}");
             undo.Click += (_, _) => { Layer.Remove(k.Index); Store.SaveKeys(); LayerRefresh(); };
             Changes.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 0, 10, 8), Children = { go, undo } });
         }
         int n = Changes.Children.Count;
-        ChangesTitle.Text = n == 0 ? "Nenhuma tecla trocada aqui" : n == 1 ? "1 tecla trocada" : $"{n} teclas trocadas";
+        ChangesTitle.Text = n == 0 ? L.T("Nenhuma tecla trocada aqui") : n == 1 ? L.T("1 tecla trocada") : L.F("{0} teclas trocadas", n);
         NoChanges.Visibility = Ui.Show(n == 0);
         ResetButton.Visibility = Ui.Show(Store.Current.Normal.Count + Store.Current.Fn.Count > 0);
     }
@@ -180,7 +181,7 @@ public partial class KeysPage : UserControl, IPage
 
     async void Reset(object s, RoutedEventArgs e)
     {
-        if (!await MainWindow.Ask("Voltar todas as teclas ao de fábrica?", "As trocas das duas camadas, normal e com Fn, são apagadas daqui. Para o teclado também voltar, grave em seguida.", "Voltar tudo")) return;
+        if (!await MainWindow.Ask(L.T("Voltar todas as teclas ao de fábrica?"), L.T("As trocas das duas camadas, normal e com Fn, são apagadas daqui. Para o teclado também voltar, grave em seguida."), L.T("Voltar tudo"))) return;
         Store.Current.Normal.Clear(); Store.Current.Fn.Clear();
         Store.SaveKeys();
         LayerRefresh();

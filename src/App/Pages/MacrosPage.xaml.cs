@@ -24,6 +24,7 @@ public partial class MacrosPage : UserControl, IPage
         SendKey.Work = () => { Stop(); return Store.WriteKeysAndMacros(); };
         Loaded += (_, _) => { SendKey.Dirty = Store.Current.KeysPending; ShowUse(); };
         Unloaded += (_, _) => Stop();
+        L.Changed += () => { ShowPad(); if (Current is not null) { ShowSteps(Steps.SelectedIndex); ShowUse(); } };
         _ready = true;
         Refill(0);
         ShowPad();
@@ -64,9 +65,9 @@ public partial class MacrosPage : UserControl, IPage
 
     static StepRow Row(MacroEvent e)
     {
-        var text = Names.Describe(e); int cut = text.IndexOf(' ');
+        var (verb, what) = Names.Describe(e);
         // Escala de raiz: uma pausa de 20 ms ainda aparece ao lado de uma de 2 segundos.
-        return new(Ui.Icon(e.Kind is MacroEventKind.KeyDown or MacroEventKind.MouseDown ? "Down" : "Up"), text[..cut], text[(cut + 1)..], Math.Min(260, Math.Sqrt(e.DelayAfterMs) * 6), e.DelayAfterMs > 0 ? $"{e.DelayAfterMs} ms" : "");
+        return new(Ui.Icon(e.Kind is MacroEventKind.KeyDown or MacroEventKind.MouseDown ? "Down" : "Up"), verb, what, Math.Min(260, Math.Sqrt(e.DelayAfterMs) * 6), e.DelayAfterMs > 0 ? $"{e.DelayAfterMs} ms" : "");
     }
 
     void ShowSteps(int select)
@@ -82,16 +83,16 @@ public partial class MacrosPage : UserControl, IPage
     void ShowTotals()
     {
         var all = Current?.Events ?? [];
-        StepsTitle.Text = all.Count switch { 0 => "Nenhum passo ainda", 1 => "1 passo", var n => $"{n} passos" };
-        StepsTotal.Text = all.Count == 0 ? "" : $"{all.Sum(e => (long)e.DelayAfterMs) / 1000.0:0.00} s no total";
+        StepsTitle.Text = all.Count switch { 0 => L.T("Nenhum passo ainda"), 1 => L.T("1 passo"), var n => L.F("{0} passos", n) };
+        StepsTotal.Text = all.Count == 0 ? "" : L.F("{0} s no total", (all.Sum(e => (long)e.DelayAfterMs) / 1000.0).ToString("0.00"));
     }
 
     /// <summary>Quais teclas tocam a macro aberta.</summary>
     void ShowUse()
     {
         int i = Items.SelectedIndex;
-        var keys = KeyLayout.Keys.SelectMany(k => new[] { (Store.Current.Normal, k.Label), (Store.Current.Fn, "Fn + " + k.Label) }.Where(x => x.Item1.TryGetValue(k.Index, out var a) && a.A == 6 && a.B == i).Select(x => x.Item2)).ToList();
-        UsedBy.Text = keys.Count == 0 ? "Nenhuma tecla toca esta macro ainda." : string.Join(", ", keys);
+        var keys = KeyLayout.Keys.SelectMany(k => new[] { (Store.Current.Normal, L.Cap(k.Label)), (Store.Current.Fn, "Fn + " + L.Cap(k.Label)) }.Where(x => x.Item1.TryGetValue(k.Index, out var a) && a.A == 6 && a.B == i).Select(x => x.Item2)).ToList();
+        UsedBy.Text = keys.Count == 0 ? L.T("Nenhuma tecla toca esta macro ainda.") : string.Join(", ", keys);
     }
 
     void FixedChanged(object s, RoutedEventArgs e) => FixedRow.IsEnabled = Fixed.IsChecked == true;
@@ -105,7 +106,7 @@ public partial class MacrosPage : UserControl, IPage
         _updating = true;
         int i = Steps.SelectedIndex;
         StepForm.Visibility = Ui.Show(i >= 0); StepHint.Visibility = Ui.Show(i < 0);
-        StepTitle.Text = i >= 0 ? $"Passo {i + 1}" : "Passo";
+        StepTitle.Text = i >= 0 ? L.F("Passo {0}", i + 1) : L.T("Passo");
         StepMs.Text = i >= 0 ? Current!.Events[i].DelayAfterMs.ToString() : "";
         ShowTotals();
         _updating = false;
@@ -134,8 +135,8 @@ public partial class MacrosPage : UserControl, IPage
 
     void New(object s, RoutedEventArgs e)
     {
-        if (Store.Current.Macros.Count >= Packets.MaxMacros) { MainWindow.Say($"O teclado guarda no máximo {Packets.MaxMacros} macros.", error: true); return; }
-        Store.Current.Macros.Add(new() { Name = $"Macro {Store.Current.Macros.Count + 1}" });
+        if (Store.Current.Macros.Count >= Packets.MaxMacros) { MainWindow.Say(L.Cap($"O teclado guarda no máximo {Packets.MaxMacros} macros."), error: true); return; }
+        Store.Current.Macros.Add(new() { Name = $"{L.T("Macro")} {Store.Current.Macros.Count + 1}" });
         Keep();
         Refill(Store.Current.Macros.Count - 1);
     }
@@ -143,7 +144,7 @@ public partial class MacrosPage : UserControl, IPage
     async void Delete(object s, RoutedEventArgs e)
     {
         int i = Items.SelectedIndex;
-        if (!await MainWindow.Ask($"Apagar “{Current!.Name}”?", "As teclas que tocam esta macro voltam à função de fábrica.", "Apagar macro")) return;
+        if (!await MainWindow.Ask(L.F("Apagar “{0}”?", Current!.Name), L.T("As teclas que tocam esta macro voltam à função de fábrica."), L.T("Apagar macro"))) return;
         Stop();
         Store.DeleteMacro(i);
         Keep();
@@ -195,9 +196,9 @@ public partial class MacrosPage : UserControl, IPage
 
     void ShowPad()
     {
-        PadTitle.Text = _recording ? "Capturando" : "Captura";
-        PadText.Text = _recording ? "Digite a sequência. Cliques dentro desta área também contam." : "Uma captura nova substitui os passos atuais.";
-        RecordButton.Content = _recording ? "Parar" : "Capturar";
+        PadTitle.Text = L.T(_recording ? "Capturando" : "Captura");
+        PadText.Text = L.T(_recording ? "Digite a sequência. Cliques dentro desta área também contam." : "Uma captura nova substitui os passos atuais.");
+        RecordButton.Content = L.T(_recording ? "Parar" : "Capturar");
         Ui.SetIcon(RecordButton, Ui.Icon(_recording ? "Stop" : "Record"));
         Pad.BorderBrush = _recording ? Ui.Brush("Bone") : Brushes.Transparent;
     }

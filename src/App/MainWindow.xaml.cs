@@ -21,6 +21,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         LightPage.SetLed(Store.Current.Lighting);
         Link.Changed += ShowLink;
+        L.Changed += ShowLanguage;
+        ShowLanguage();
         _watch.Tick += async (_, _) => await Link.Check();
         _toast.Tick += (_, _) => HideToast(this, null);
         Loaded += async (_, _) => { _watch.Start(); await Link.Check(); };
@@ -30,17 +32,24 @@ public partial class MainWindow : Window
             bool max = WindowState == WindowState.Maximized;
             Root.Margin = new(max ? 7 : 0);
             Ui.SetIcon(MaxButton, Ui.Icon(max ? "Restore" : "Max"));
-            MaxButton.SetValue(System.Windows.Automation.AutomationProperties.NameProperty, max ? "Restaurar" : "Maximizar");
+            MaxButton.SetValue(System.Windows.Automation.AutomationProperties.NameProperty, L.T(max ? "Restaurar" : "Maximizar"));
         };
-        Closing += (_, e) => { if (SendBar.Sending) { e.Cancel = true; Say("Espere o envio terminar para fechar.", error: true); } };
+        Closing += (_, e) => { if (SendBar.Sending) { e.Cancel = true; Say(L.T("Espere o envio terminar para fechar."), error: true); } };
         PreviewKeyDown += Shortcuts;
         Show(0);
     }
 
+    void ShowLanguage()
+    {
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(L.Culture.IetfLanguageTag); // escolhe o desenho certo dos ideogramas
+        ShowLink();
+    }
+
     void ShowLink()
     {
+        if (!Link.Known) return;
         Dot.Fill = Ui.Brush(!Link.Present ? "Danger" : Link.Rival ? "Warn" : "Good");
-        Status.Text = !Link.Present ? "SK80 não encontrado" : Link.Rival ? "Programa da Womier aberto" : "SK80 conectado";
+        Status.Text = L.T(!Link.Present ? "SK80 não encontrado" : Link.Rival ? "Programa da Womier aberto" : "SK80 conectado");
     }
 
     void Go(object sender, RoutedEventArgs e) => Show(int.Parse((string)((RadioButton)sender).Tag));
@@ -100,18 +109,18 @@ public partial class MainWindow : Window
     /// <summary>Envio curto fora da ação principal da página: trava o botão e avisa o resultado.</summary>
     public static async Task<bool> Send(Button button, string done, Func<Task> work)
     {
-        var label = button.Content;
+        var label = System.Windows.Data.BindingOperations.GetBinding(button, ContentProperty);
         button.IsEnabled = false;
-        button.Content = "Aguarde";
+        button.Content = L.T("Aguarde");
         Device.Unconfirmed = 0;
         try
         {
             await work();
-            if (Device.Unconfirmed == 0) Say(done);
-            else Say("Enviado, mas o teclado não confirmou tudo. Veja se mudou; se não, envie de novo.", error: true);
+            if (Device.Unconfirmed == 0) Say(L.T(done));
+            else Say(L.T("Enviado, mas o teclado não confirmou tudo. Veja se mudou; se não, envie de novo."), error: true);
             return true;
         }
-        catch (Exception e) when (e is KeyboardException or IOException or UnauthorizedAccessException) { Say(e.Message, error: true); return false; }
-        finally { button.Content = label; button.IsEnabled = true; }
+        catch (Exception e) when (e is KeyboardException or IOException or UnauthorizedAccessException) { Say(L.Cap(e.Message), error: true); return false; }
+        finally { button.SetBinding(ContentProperty, label!); button.IsEnabled = true; }
     }
 }

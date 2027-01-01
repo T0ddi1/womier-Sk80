@@ -19,12 +19,15 @@ public partial class ScreenPage : UserControl, IPage
     int _at;
     bool _loading, _updating, _paused;
     readonly bool _ready;
+    Func<string> _title = () => L.T("Telinha");
 
     public SendBar Bar => SendKey;
 
     public ScreenPage()
     {
         InitializeComponent();
+        Phrase.Text = L.T("Olá!");
+        L.Changed += Texts;
         _ready = true;
         Preview.Interactive = false;
         Preview.Light = k => LightSim.At(new(Store.Current.Lighting.Effect == Core.Effect.PorTecla ? Core.Effect.PorTecla : Core.Effect.Fixo, Store.Current.Lighting.Color, false, Store.Current.Lighting.Brightness, 0, Store.Current.Colors), 0, 0, k.Index, 0);
@@ -68,7 +71,7 @@ public partial class ScreenPage : UserControl, IPage
 
     async void Open(object s, RoutedEventArgs e)
     {
-        var d = new OpenFileDialog { Filter = "GIFs e imagens|*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.tif;*.tiff|Todos os arquivos|*.*", Multiselect = true };
+        var d = new OpenFileDialog { Filter = L.T("GIFs e imagens") + "|*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.tif;*.tiff|" + L.T("Todos os arquivos") + "|*.*", Multiselect = true };
         if (d.ShowDialog() == true) await LoadFiles(d.FileNames);
     }
 
@@ -87,10 +90,10 @@ public partial class ScreenPage : UserControl, IPage
                 return files.Length > 1 ? all.Select(x => x.DelayMs == 500 ? x with { DelayMs = 3000 } : x).ToList() : all;
             });
             TextPanel.Visibility = Visibility.Collapsed;
-            Title.Text = files.Length == 1 ? Path.GetFileName(files[0]) : $"{files.Length} imagens";
+            _title = files.Length == 1 ? () => Path.GetFileName(files[0]) : () => L.F("{0} imagens", files.Length);
             SetFrames(frames);
         }
-        catch (KeyboardException x) { MainWindow.Say(x.Message, error: true); }
+        catch (KeyboardException x) { MainWindow.Say(L.Cap(x.Message), error: true); }
         finally { _loading = false; Busy.Visibility = Visibility.Collapsed; }
     }
 
@@ -118,13 +121,21 @@ public partial class ScreenPage : UserControl, IPage
         if (_frames.Count == 0) return;
         _plan = Animation.Plan(Animation.Trim(_frames, _f), _f.Speed);
         _at = 0;
-        double seconds = _plan.Sum(p => p.delayMs) / 1000.0;
-        Info.Text = _plan.Count == 1 ? "Imagem parada, 160×96" : $"{_plan.Count} de {Packets.MaxFrames} quadros, {seconds:0.0} s por volta";
-        TrimText.Text = _f.First == 0 && _f.Last == _frames.Count - 1 ? $"Todos os {_frames.Count} quadros" : $"Do quadro {_f.First + 1} ao {_f.Last + 1}, de {_frames.Count}";
+        Texts();
         SendKey.Dirty = true;
         Draw();
         _play.Stop();
         if (_plan.Count > 1 && !_paused) { _play.Interval = TimeSpan.FromMilliseconds(_plan[0].delayMs); _play.Start(); }
+    }
+
+    /// <summary>Os textos montados aqui, refeitos também quando o idioma muda.</summary>
+    void Texts()
+    {
+        Title.Text = _title();
+        PlayButton.ToolTip = L.T(_paused ? "Tocar" : "Pausar");
+        if (_plan.Count == 0) return;
+        Info.Text = _plan.Count == 1 ? L.T("Imagem parada, 160×96") : L.F("{0} de {1} quadros, {2} s por volta", _plan.Count, Packets.MaxFrames, (_plan.Sum(p => p.delayMs) / 1000.0).ToString("0.0"));
+        TrimText.Text = _f.First == 0 && _f.Last == _frames.Count - 1 ? L.F("Todos os {0} quadros", _frames.Count) : L.F("Do quadro {0} ao {1}, de {2}", _f.First + 1, _f.Last + 1, _frames.Count);
     }
 
     void PlayPause(object s, RoutedEventArgs e) => Pause(!_paused);
@@ -132,7 +143,7 @@ public partial class ScreenPage : UserControl, IPage
     {
         _paused = pause;
         Ui.SetIcon(PlayButton, Ui.Icon(pause ? "Play" : "Pause"));
-        PlayButton.ToolTip = pause ? "Tocar" : "Pausar";
+        PlayButton.ToolTip = L.T(pause ? "Tocar" : "Pausar");
         if (pause) _play.Stop(); else if (_plan.Count > 1) _play.Start();
     }
 
@@ -187,7 +198,7 @@ public partial class ScreenPage : UserControl, IPage
         if (!_ready || TextPanel.Visibility != Visibility.Visible || SendBar.Sending) return;
         SizeText.Text = $"{Size.Value:0}";
         if (string.IsNullOrWhiteSpace(Phrase.Text)) return;
-        Title.Text = "Texto";
+        _title = () => L.T("Texto");
         SetFrames(Animation.Text(Phrase.Text, Ink.Color, Paper.Color, Size.Value, Scroll.IsChecked == true));
     }
 

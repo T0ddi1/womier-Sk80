@@ -21,15 +21,15 @@ public sealed class ColorPicker : StackPanel
 
     public ColorPicker()
     {
-        System.Windows.Automation.AutomationProperties.SetName(_hue, "Matiz");
-        System.Windows.Automation.AutomationProperties.SetName(_hex, "Código da cor");
+        L.Bind(_hue, System.Windows.Automation.AutomationProperties.NameProperty, "Matiz");
+        L.Bind(_hex, System.Windows.Automation.AutomationProperties.NameProperty, "Código da cor");
         Children.Add(_square);
         Children.Add(_hue);
         var row = new System.Windows.Controls.Primitives.UniformGrid { Rows = 2, Columns = 5, Margin = new(14, 0, 0, 0) };
         foreach (var s in Swatches)
         {
             var b = new Button { Height = 18, Margin = new(3, 0, 3, 0), ToolTip = s, Template = SwatchTemplate(s) };
-            System.Windows.Automation.AutomationProperties.SetName(b, "Cor " + s);
+            System.Windows.Automation.AutomationProperties.SetName(b, s);
             b.Click += (_, _) => { if (TryParse(s, out var c)) { Value = c; ColorChanged?.Invoke(); } };
             row.Children.Add(b);
         }

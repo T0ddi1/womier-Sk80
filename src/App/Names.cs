@@ -25,7 +25,7 @@ static class Names
         ("Ondas", Effect.Ondas), ("Rolagem", Effect.Rolagem), ("Ondulante", Effect.Ondulante), ("Fluxo", Effect.Fluxo),
         ("Rotação", Effect.Rotacao), ("Do centro", Effect.DoCentro), ("Pulsar", Effect.Pulsar), ("Inclinado", Effect.Inclinado),
         ("Vai e vem", Effect.VaiEVem), ("Chuva", Effect.Chuva), ("Cintilante", Effect.Cintilante), ("Explosão", Effect.Explosao),
-        ("Disparo", Effect.Disparo), ("Acende ao teclar", Effect.AcendeAoTeclar), ("Apaga ao teclar", Effect.ApagaAoTeclar),
+        ("Disparo", Effect.Disparo), ("Tecla acende", Effect.AcendeAoTeclar), ("Tecla apaga", Effect.ApagaAoTeclar),
         ("Desligado", Effect.Desligado),
     ];
 
@@ -49,16 +49,16 @@ static class Names
         return [.. r];
     }
 
-    public static string Key(byte hid) => Keys.FirstOrDefault(k => k.Hid == hid).Name ?? $"0x{hid:X2}";
+    public static string Key(byte hid) => Keys.FirstOrDefault(k => k.Hid == hid).Name is { } n ? L.Cap(n) : $"0x{hid:X2}";
 
     public static string Describe(KeyAction a)
     {
         switch (a.A)
         {
             case 0: return "";
-            case 1: return Mouse.First(m => KeyAction.Mouse(m.Action) == a).Name;
-            case 3: return Media.FirstOrDefault(m => m.Usage == (a.B | a.C << 8)).Name ?? "Mídia";
-            case 5: return "Desativada";
+            case 1: return L.T(Mouse.First(m => KeyAction.Mouse(m.Action) == a).Name);
+            case 3: return L.T(Media.FirstOrDefault(m => m.Usage == (a.B | a.C << 8)).Name ?? "Mídia");
+            case 5: return L.T("Desativada");
             case 6: return a.B < Store.Current.Macros.Count ? Store.Current.Macros[a.B].Name : "Macro";
             default:
                 var parts = new List<string>();
@@ -72,15 +72,16 @@ static class Names
         }
     }
 
-    public static string Describe(MacroEvent e) => e.Kind switch
+    /// <summary>Verbo e alvo de um passo de macro.</summary>
+    public static (string Verb, string What) Describe(MacroEvent e) => e.Kind switch
     {
-        MacroEventKind.KeyDown => $"Aperta {Key(e.Code)}",
-        MacroEventKind.KeyUp => $"Solta {Key(e.Code)}",
-        MacroEventKind.MouseDown => $"Aperta {Button(e.Code)}",
-        _ => $"Solta {Button(e.Code)}",
+        MacroEventKind.KeyDown => (L.T("Aperta"), Key(e.Code)),
+        MacroEventKind.KeyUp => (L.T("Solta"), Key(e.Code)),
+        MacroEventKind.MouseDown => (L.T("Aperta"), Button(e.Code)),
+        _ => (L.T("Solta"), Button(e.Code)),
     };
 
-    static string Button(byte c) => c switch { 1 => "botão esquerdo", 2 => "botão direito", _ => "botão do meio" };
+    static string Button(byte c) => L.T(c switch { 1 => "Botão esquerdo", 2 => "Botão direito", _ => "Botão do meio" });
 
     /// <summary>Converte a tecla do Windows em código HID. Zero se não houver equivalente.</summary>
     public static byte FromVirtualKey(int vk) => vk switch

@@ -10,20 +10,20 @@
         <TextBlock Text="Studio" FontFamily="{StaticResource Display}" FontSize="21" FontWeight="Light" Foreground="{StaticResource Dim}" Margin="7,0,0,0"/>
       </StackPanel>
       <StackPanel x:Name="Nav" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-        <RadioButton Style="{StaticResource NavKey}" Content="Telinha" a:Ui.Icon="{StaticResource I.Screen}" Tag="0" Click="Go" ToolTip="Ctrl+1"/>
-        <RadioButton Style="{StaticResource NavKey}" Content="Luz" a:Ui.Icon="{StaticResource I.Light}" Tag="1" Click="Go" ToolTip="Ctrl+2"/>
-        <RadioButton Style="{StaticResource NavKey}" Content="Teclas" a:Ui.Icon="{StaticResource I.Key}" Tag="2" Click="Go" ToolTip="Ctrl+3"/>
-        <RadioButton Style="{StaticResource NavKey}" Content="Macros" a:Ui.Icon="{StaticResource I.Macro}" Tag="3" Click="Go" ToolTip="Ctrl+4"/>
-        <RadioButton Style="{StaticResource NavKey}" Content="Ajustes" a:Ui.Icon="{StaticResource I.Settings}" Tag="4" Click="Go" ToolTip="Ctrl+5"/>
+        <RadioButton Style="{StaticResource NavKey}" Content="{a:T 'Telinha'}" a:Ui.Icon="{StaticResource I.Screen}" Tag="0" Click="Go" ToolTip="Ctrl+1"/>
+        <RadioButton Style="{StaticResource NavKey}" Content="{a:T 'Luz'}" a:Ui.Icon="{StaticResource I.Light}" Tag="1" Click="Go" ToolTip="Ctrl+2"/>
+        <RadioButton Style="{StaticResource NavKey}" Content="{a:T 'Teclas'}" a:Ui.Icon="{StaticResource I.Key}" Tag="2" Click="Go" ToolTip="Ctrl+3"/>
+        <RadioButton Style="{StaticResource NavKey}" Content="{a:T 'Macros'}" a:Ui.Icon="{StaticResource I.Macro}" Tag="3" Click="Go" ToolTip="Ctrl+4"/>
+        <RadioButton Style="{StaticResource NavKey}" Content="{a:T 'Ajustes'}" a:Ui.Icon="{StaticResource I.Settings}" Tag="4" Click="Go" ToolTip="Ctrl+5"/>
       </StackPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0" WindowChrome.IsHitTestVisibleInChrome="True">
-        <Button Style="{StaticResource Chrome}" a:Ui.Icon="{StaticResource I.Min}" Click="Minimize" AutomationProperties.Name="Minimizar"/>
-        <Button x:Name="MaxButton" Style="{StaticResource Chrome}" a:Ui.Icon="{StaticResource I.Max}" Click="Maximize" AutomationProperties.Name="Maximizar"/>
-        <Button Style="{StaticResource Chrome}" a:Ui.Icon="{StaticResource I.Close}" Click="CloseClick" AutomationProperties.Name="Fechar"/>
+        <Button Style="{StaticResource Chrome}" a:Ui.Icon="{StaticResource I.Min}" Click="Minimize" AutomationProperties.Name="{a:T 'Minimizar'}"/>
+        <Button x:Name="MaxButton" Style="{StaticResource Chrome}" a:Ui.Icon="{StaticResource I.Max}" Click="Maximize" AutomationProperties.Name="{a:T 'Maximizar'}"/>
+        <Button Style="{StaticResource Chrome}" a:Ui.Icon="{StaticResource I.Close}" Click="CloseClick" AutomationProperties.Name="{a:T 'Fechar'}"/>
       </StackPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
         <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource Faint}" Margin="0,1,9,0"/>
-        <TextBlock x:Name="Status" Text="Procurando o teclado" Foreground="{StaticResource Dim}" FontSize="13"/>
+        <TextBlock x:Name="Status" Text="{a:T 'Procurando o teclado'}" Foreground="{StaticResource Dim}" FontSize="13"/>
       </StackPanel>
     </DockPanel>
     <ContentControl x:Name="Host" Grid.Row="1" Focusable="False"/>
@@ -32,7 +32,7 @@
       <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="5" Opacity="0.45" Direction="270"/></Border.Effect>
       <DockPanel>
         <Path x:Name="ToastIcon" Style="{StaticResource Icon}" Stroke="{StaticResource OnBone}" Margin="0,0,11,0"/>
-        <Button x:Name="ToastClose" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{StaticResource OnBone}" a:Ui.Icon="{StaticResource I.Close}" Padding="6,0" Height="26" Margin="10,-4,-8,-4" Click="HideToast" AutomationProperties.Name="Fechar aviso"/>
+        <Button x:Name="ToastClose" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{StaticResource OnBone}" a:Ui.Icon="{StaticResource I.Close}" Padding="6,0" Height="26" Margin="10,-4,-8,-4" Click="HideToast" AutomationProperties.Name="{a:T 'Fechar aviso'}"/>
         <TextBlock x:Name="ToastText" Foreground="{StaticResource OnBone}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
       </DockPanel>
     </Border>
@@ -43,7 +43,7 @@
           <TextBlock x:Name="DialogTitle" FontFamily="{StaticResource Display}" FontSize="20" TextWrapping="Wrap"/>
           <TextBlock x:Name="DialogText" Style="{StaticResource Hint}" FontSize="13.5" LineHeight="20" Margin="0,10,0,24"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="DialogNo" Content="Cancelar" MinWidth="104" Margin="0,0,8,0" Click="DialogClick"/>
+            <Button x:Name="DialogNo" Content="{a:T 'Cancelar'}" MinWidth="104" Margin="0,0,8,0" Click="DialogClick"/>
             <Button x:Name="DialogYes" Style="{StaticResource Primary}" MinWidth="104" Click="DialogClick"/>
           </StackPanel>
         </StackPanel>

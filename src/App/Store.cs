@@ -21,6 +21,8 @@ public sealed class Config
     public bool MacrosWritten { get; set; }
     /// <summary>Há teclas ou macros mudadas que o teclado ainda não recebeu.</summary>
     public bool KeysPending { get; set; }
+    /// <summary>Idioma da interface. Nulo segue o Windows.</summary>
+    public string? Language { get; set; }
     public KeyboardSettings Settings { get; set; } = new(false, false, false, false, false, 2, 2);
 }
 

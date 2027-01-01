@@ -8,7 +8,7 @@ using SK80.Core;
 
 namespace SK80.App.Pages;
 
-public sealed record EffectItem(string Name, Core.Effect Effect);
+public sealed record EffectItem(string Key, Core.Effect Effect) { public string Name => L.T(Key); }
 
 public partial class LightPage : UserControl, IPage
 {
@@ -29,6 +29,8 @@ public partial class LightPage : UserControl, IPage
         InitializeComponent();
         Ui.FitStage(this, Stage, 270);
         var l = Store.Current.Lighting;
+        L.Changed += () => { Effects.Items.Refresh(); Refresh(); };
+        for (int i = 0; i < 4; i++) System.Windows.Automation.AutomationProperties.SetName(Directions.Children[i], $"{i + 1}");
         Effects.ItemsSource = Items;
         Effects.SelectedIndex = Math.Max(0, Array.FindIndex(Items, e => e.Effect == l.Effect));
         Random.IsChecked = l.RandomColor;
@@ -68,7 +70,7 @@ public partial class LightPage : UserControl, IPage
         var l = Current;
         bool off = Chosen == Core.Effect.Desligado, still = off || PerKey || Chosen == Core.Effect.Fixo;
         Title.Text = Items[Math.Max(0, Effects.SelectedIndex)].Name;
-        Note.Text = PerKey ? Board.Selected.Count switch { 0 => "Clique numa tecla ou arraste por cima de várias", 1 => "1 tecla escolhida", var n => $"{n} teclas escolhidas" } : off ? "" : "Simulação aproximada";
+        Note.Text = PerKey ? Board.Selected.Count switch { 0 => L.T("Clique numa tecla ou arraste por cima de várias"), 1 => L.T("1 tecla escolhida"), var n => L.F("{0} teclas escolhidas", n) } : off ? "" : L.T("Simulação aproximada");
         Tools.Visibility = Live.Visibility = Ui.Show(PerKey);
         Board.Interactive = PerKey;
         if (!PerKey) { Board.Selected.Clear(); if (Live.IsChecked == true) { Live.IsChecked = false; _live.Stop(); } }
@@ -113,7 +115,7 @@ public partial class LightPage : UserControl, IPage
 
     void All(object s, RoutedEventArgs e) => Select(KeyLayout.Keys);
     void Letters(object s, RoutedEventArgs e) => Select(KeyLayout.Keys.Where(k => k.Hid is >= 4 and <= 0x1D));
-    void Wasd(object s, RoutedEventArgs e) => Select(KeyLayout.Keys.Where(k => k.Hid is 0x1A or 0x04 or 0x16 or 0x07));
+    internal void Wasd(object s, RoutedEventArgs e) => Select(KeyLayout.Keys.Where(k => k.Hid is 0x1A or 0x04 or 0x16 or 0x07));
 
     void Rainbow(object s, RoutedEventArgs e)
     {
@@ -130,7 +132,7 @@ public partial class LightPage : UserControl, IPage
         _busy = true;
         var copy = new Dictionary<byte, Rgb>(_colors);
         try { await Device.Run(k => k.ShowColors(copy)); }
-        catch (KeyboardException x) { _live.Stop(); Live.IsChecked = false; MainWindow.Say(x.Message, error: true); }
+        catch (KeyboardException x) { _live.Stop(); Live.IsChecked = false; MainWindow.Say(L.Cap(x.Message), error: true); }
         finally { _busy = false; }
     }
 

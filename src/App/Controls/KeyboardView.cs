@@ -42,7 +42,7 @@ public sealed class KeyboardView : FrameworkElement
         Focusable = true; Cursor = Cursors.Hand; ClipToBounds = true;
         FocusVisualStyle = null;
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
-        System.Windows.Automation.AutomationProperties.SetName(this, "Desenho do teclado");
+        L.Bind(this, System.Windows.Automation.AutomationProperties.NameProperty, "Desenho do teclado");
     }
 
     static Brush Fade(string a, string b) { var g = new LinearGradientBrush((Color)ColorConverter.ConvertFromString(a), (Color)ColorConverter.ConvertFromString(b), 90); g.Freeze(); return g; }
@@ -85,8 +85,8 @@ public sealed class KeyboardView : FrameworkElement
             dc.DrawRoundedRectangle(swapped ? Bone : k == _hover || on ? FaceHot : Face, null, top, 3.4 * s, 3.4 * s);
             if (on) { var ring = foot; ring.Inflate(-0.6 * s, -0.6 * s); dc.DrawRoundedRectangle(null, new Pen(Mark, Math.Max(2, 1.7 * s)), ring, 4.5 * s, 4.5 * s); }
             var ink = swapped ? DarkInk : Ink;
-            if (!swapped) Put(dc, k.Label, (k.Label.Length == 1 ? 11.5 : 8.6) * s, ink, top, 0.5, dpi);
-            else { Put(dc, k.Label, 6.4 * s, ink, top, 0.1, dpi, 0.62); Put(dc, caption, 8 * s, ink, top, 0.82, dpi); }
+            if (!swapped) Put(dc, L.Cap(k.Label), (k.Label.Length == 1 ? 11.5 : 8.6) * s, ink, top, 0.5, dpi);
+            else { Put(dc, L.Cap(k.Label), 6.4 * s, ink, top, 0.1, dpi, 0.62); Put(dc, caption, 8 * s, ink, top, 0.82, dpi); }
         }
         if (!_lasso.IsEmpty) dc.DrawRoundedRectangle(Lasso, new Pen(Mark, 1), _lasso, 3, 3);
     }

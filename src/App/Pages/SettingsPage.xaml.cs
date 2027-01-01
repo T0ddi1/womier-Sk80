@@ -22,6 +22,10 @@ public partial class SettingsPage : UserControl, IPage
         FnToggle.IsChecked = s.FnToggles; Game.IsChecked = s.GameMode;
         NoWin.IsChecked = s.BlockWin; NoAltTab.IsChecked = s.BlockAltTab; NoAltF4.IsChecked = s.BlockAltF4;
         using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) Auto.IsChecked = k?.GetValue(RunName) is not null;
+        foreach (var (code, name) in L.All) Languages.Items.Add(new ComboBoxItem { Content = name, Tag = code });
+        Languages.SelectedIndex = Array.FindIndex(L.All, x => x.Code == L.Code);
+        Languages.SelectionChanged += (_, _) => { Store.Current.Language = (string)((ComboBoxItem)Languages.SelectedItem).Tag; Store.Save(); L.Use(Store.Current.Language); };
+        L.Changed += () => { ShowTime(); ShowLink(); };
         _tick.Tick += (_, _) => ShowTime();
         Loaded += (_, _) => { ShowTime(); _tick.Start(); Link.Changed += ShowLink; ShowLink(); };
         Unloaded += (_, _) => { _tick.Stop(); Link.Changed -= ShowLink; };
@@ -38,13 +42,13 @@ public partial class SettingsPage : UserControl, IPage
     {
         var n = DateTime.Now;
         Time.Text = n.ToString("HH:mm:ss");
-        Date.Text = n.ToString("dddd, d 'de' MMMM", new System.Globalization.CultureInfo("pt-BR"));
+        Date.Text = L.Code is "zh" or "ja" or "ko" ? n.ToString("M", L.Culture) + " " + n.ToString("dddd", L.Culture) : n.ToString("dddd", L.Culture) + ", " + n.ToString("M", L.Culture);
     }
 
     void ShowLink()
     {
-        LinkText.Text = Link.Present ? "Conectado pelo cabo" : "Não encontrado";
-        RivalText.Text = Link.Rival ? "Aberto" : "Fechado";
+        LinkText.Text = L.T(Link.Present ? "Conectado pelo cabo" : "Não encontrado");
+        RivalText.Text = L.T(Link.Rival ? "Aberto" : "Fechado");
     }
 
     void Changed(object s, RoutedEventArgs e)

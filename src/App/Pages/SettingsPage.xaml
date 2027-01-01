@@ -9,47 +9,53 @@
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="372"/></Grid.ColumnDefinitions>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <Grid><Grid.ColumnDefinitions><ColumnDefinition MaxWidth="980"/></Grid.ColumnDefinitions><StackPanel Margin="28,20,28,24">
-        <TextBlock Text="Ajustes" Style="{StaticResource Headline}" Height="42" Padding="0,6,0,0"/>
+        <TextBlock Text="{a:T 'Ajustes'}" Style="{StaticResource Headline}" Height="42" Padding="0,6,0,0"/>
 
-        <TextBlock Text="Luz" Style="{StaticResource Group}" Margin="0,14,0,6"/>
+        <TextBlock Text="{a:T 'Programa'}" Style="{StaticResource Group}" Margin="0,14,0,6"/>
         <Border Style="{StaticResource Row}"><DockPanel>
-          <Border DockPanel.Dock="Right" Style="{StaticResource Segments}" VerticalAlignment="Center"><StackPanel x:Name="Sleep" Orientation="Horizontal">
-            <RadioButton GroupName="sleep" Style="{StaticResource Segment}" Content="Nunca" Click="Changed"/><RadioButton GroupName="sleep" Style="{StaticResource Segment}" Content="1 min" Click="Changed"/><RadioButton GroupName="sleep" Style="{StaticResource Segment}" Content="5 min" Click="Changed"/><RadioButton GroupName="sleep" Style="{StaticResource Segment}" Content="30 min" Click="Changed"/>
-          </StackPanel></Border>
-          <StackPanel Margin="0,0,24,0" VerticalAlignment="Center"><TextBlock Text="Apagar as luzes sem uso" Style="{StaticResource Name}"/><TextBlock Text="Tempo parado até o teclado descansar." Style="{StaticResource Why}"/></StackPanel>
+          <ComboBox x:Name="Languages" DockPanel.Dock="Right" Width="200" VerticalAlignment="Center" AutomationProperties.Name="{a:T 'Idioma'}"/>
+          <StackPanel Margin="0,0,24,0" VerticalAlignment="Center"><TextBlock Text="{a:T 'Idioma'}" Style="{StaticResource Name}"/><TextBlock Text="{a:T 'Muda na hora, sem precisar gravar no teclado.'}" Style="{StaticResource Why}"/></StackPanel>
         </DockPanel></Border>
 
-        <TextBlock Text="Jogo" Style="{StaticResource Group}"/>
-        <Border Style="{StaticResource Row}"><CheckBox x:Name="Game" Click="Changed" AutomationProperties.Name="Modo jogo"><StackPanel><TextBlock Text="Modo jogo" Style="{StaticResource Name}"/><TextBlock Text="Ativa os bloqueios abaixo, para nada tirar você da partida." Style="{StaticResource Why}"/></StackPanel></CheckBox></Border>
+        <TextBlock Text="{a:T 'Luz'}" Style="{StaticResource Group}"/>
+        <Border Style="{StaticResource Row}"><DockPanel>
+          <Border DockPanel.Dock="Right" Style="{StaticResource Segments}" VerticalAlignment="Center"><StackPanel x:Name="Sleep" Orientation="Horizontal">
+            <RadioButton GroupName="sleep" Style="{StaticResource Segment}" Content="{a:T 'Nunca'}" Click="Changed"/><RadioButton GroupName="sleep" Style="{StaticResource Segment}" Content="{a:T '1 min'}" Click="Changed"/><RadioButton GroupName="sleep" Style="{StaticResource Segment}" Content="{a:T '5 min'}" Click="Changed"/><RadioButton GroupName="sleep" Style="{StaticResource Segment}" Content="{a:T '30 min'}" Click="Changed"/>
+          </StackPanel></Border>
+          <StackPanel Margin="0,0,24,0" VerticalAlignment="Center"><TextBlock Text="{a:T 'Apagar as luzes sem uso'}" Style="{StaticResource Name}"/><TextBlock Text="{a:T 'Tempo parado até o teclado descansar.'}" Style="{StaticResource Why}"/></StackPanel>
+        </DockPanel></Border>
+
+        <TextBlock Text="{a:T 'Jogo'}" Style="{StaticResource Group}"/>
+        <Border Style="{StaticResource Row}"><CheckBox x:Name="Game" Click="Changed" AutomationProperties.Name="{a:T 'Modo jogo'}"><StackPanel><TextBlock Text="{a:T 'Modo jogo'}" Style="{StaticResource Name}"/><TextBlock Text="{a:T 'Ativa os bloqueios abaixo, para nada tirar você da partida.'}" Style="{StaticResource Why}"/></StackPanel></CheckBox></Border>
         <Border Style="{StaticResource Row}"><Grid x:Name="GamePanel">
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="40"/><ColumnDefinition/><ColumnDefinition Width="40"/><ColumnDefinition/></Grid.ColumnDefinitions>
-          <CheckBox x:Name="NoWin" Content="Bloquear Win" Click="Changed"/><CheckBox x:Name="NoAltTab" Grid.Column="2" Content="Bloquear Alt+Tab" Click="Changed"/><CheckBox x:Name="NoAltF4" Grid.Column="4" Content="Bloquear Alt+F4" Click="Changed"/>
+          <CheckBox x:Name="NoWin" Content="{a:T 'Bloquear Win'}" Click="Changed"/><CheckBox x:Name="NoAltTab" Grid.Column="2" Content="{a:T 'Bloquear Alt+Tab'}" Click="Changed"/><CheckBox x:Name="NoAltF4" Grid.Column="4" Content="{a:T 'Bloquear Alt+F4'}" Click="Changed"/>
         </Grid></Border>
 
-        <TextBlock Text="Digitação" Style="{StaticResource Group}"/>
-        <Border Style="{StaticResource Row}"><CheckBox x:Name="FnToggle" Click="Changed" AutomationProperties.Name="Fn liga e desliga"><StackPanel><TextBlock Text="Fn liga e desliga" Style="{StaticResource Name}"/><TextBlock Text="Um toque ativa a camada Fn e outro desativa, sem precisar segurar." Style="{StaticResource Why}"/></StackPanel></CheckBox></Border>
+        <TextBlock Text="{a:T 'Digitação'}" Style="{StaticResource Group}"/>
+        <Border Style="{StaticResource Row}"><CheckBox x:Name="FnToggle" Click="Changed" AutomationProperties.Name="{a:T 'Fn liga e desliga'}"><StackPanel><TextBlock Text="{a:T 'Fn liga e desliga'}" Style="{StaticResource Name}"/><TextBlock Text="{a:T 'Um toque ativa a camada Fn e outro desativa, sem precisar segurar.'}" Style="{StaticResource Why}"/></StackPanel></CheckBox></Border>
         <Border Style="{StaticResource Row}" BorderThickness="0,1"><DockPanel>
           <Border DockPanel.Dock="Right" Style="{StaticResource Segments}" VerticalAlignment="Center"><StackPanel x:Name="Response" Orientation="Horizontal">
             <RadioButton GroupName="resp" Style="{StaticResource Segment}" Content="1" Click="Changed"/><RadioButton GroupName="resp" Style="{StaticResource Segment}" Content="2" Click="Changed"/><RadioButton GroupName="resp" Style="{StaticResource Segment}" Content="3" Click="Changed"/><RadioButton GroupName="resp" Style="{StaticResource Segment}" Content="4" Click="Changed"/><RadioButton GroupName="resp" Style="{StaticResource Segment}" Content="5" Click="Changed"/>
           </StackPanel></Border>
-          <StackPanel Margin="0,0,24,0" VerticalAlignment="Center"><TextBlock Text="Tempo de resposta das teclas" Style="{StaticResource Name}"/><TextBlock Text="É o “Key Response Time” do programa da Womier, que vem em 2. Pode não dar para sentir diferença." Style="{StaticResource Why}"/></StackPanel>
+          <StackPanel Margin="0,0,24,0" VerticalAlignment="Center"><TextBlock Text="{a:T 'Tempo de resposta das teclas'}" Style="{StaticResource Name}"/><TextBlock Text="{a:T 'É o “Key Response Time” do programa da Womier, que vem em 2. Pode não dar para sentir diferença.'}" Style="{StaticResource Why}"/></StackPanel>
         </DockPanel></Border>
       </StackPanel></Grid>
     </ScrollViewer>
     <DockPanel Grid.Column="1" Background="{StaticResource Panel}">
       <c:SendBar x:Name="SendKey" DockPanel.Dock="Bottom" Label="Gravar no teclado" Done="Ajustes gravados"/>
       <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24,24,24,16">
-        <TextBlock Text="Relógio da telinha" Style="{StaticResource Section}"/>
+        <TextBlock Text="{a:T 'Relógio da telinha'}" Style="{StaticResource Section}"/>
         <Border Background="{StaticResource Well}" CornerRadius="10" Padding="18,16" Margin="0,12,0,14"><StackPanel>
           <TextBlock x:Name="Time" FontFamily="{StaticResource Display}" FontSize="44" HorizontalAlignment="Center"/>
           <TextBlock x:Name="Date" Style="{StaticResource Label}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
         </StackPanel></Border>
-        <Button x:Name="ClockButton" Content="Acertar pela hora do computador" Click="Clock"/>
-        <CheckBox x:Name="Auto" Margin="0,16,0,0" Click="AutoChanged" Content="Acertar quando o Windows iniciar"/>
+        <Button x:Name="ClockButton" Content="{a:T 'Acertar pela hora do computador'}" Click="Clock"/>
+        <CheckBox x:Name="Auto" Margin="0,16,0,0" Click="AutoChanged" Content="{a:T 'Acertar quando o Windows iniciar'}"/>
         <Rectangle Height="1" Fill="{StaticResource Line}" Margin="-24,22"/>
-        <TextBlock Text="Conexão" Style="{StaticResource Section}" Margin="0,0,0,10"/>
-        <DockPanel Margin="0,0,0,8"><TextBlock x:Name="LinkText" DockPanel.Dock="Right"/><TextBlock Text="Teclado" Style="{StaticResource Label}"/></DockPanel>
-        <DockPanel><TextBlock x:Name="RivalText" DockPanel.Dock="Right"/><TextBlock Text="Programa da Womier" Style="{StaticResource Label}"/></DockPanel>
+        <TextBlock Text="{a:T 'Conexão'}" Style="{StaticResource Section}" Margin="0,0,0,10"/>
+        <DockPanel Margin="0,0,0,8"><TextBlock x:Name="LinkText" DockPanel.Dock="Right"/><TextBlock Text="{a:T 'Teclado'}" Style="{StaticResource Label}"/></DockPanel>
+        <DockPanel><TextBlock x:Name="RivalText" DockPanel.Dock="Right"/><TextBlock Text="{a:T 'Programa da Womier'}" Style="{StaticResource Label}"/></DockPanel>
       </StackPanel></ScrollViewer>
     </DockPanel>
   </Grid>

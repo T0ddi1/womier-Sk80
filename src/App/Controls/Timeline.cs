@@ -19,7 +19,7 @@ public sealed class Timeline : FrameworkElement
     {
         Height = 58; Focusable = true; ClipToBounds = true;
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.LowQuality);
-        System.Windows.Automation.AutomationProperties.SetName(this, "Linha do tempo do GIF");
+        L.Bind(this, System.Windows.Automation.AutomationProperties.NameProperty, "Linha do tempo do GIF");
     }
 
     public void Show(IReadOnlyList<SourceFrame> frames, int first, int last, int at) { _frames = frames; _first = first; _last = last; _at = at; InvalidateVisual(); }
